@@ -55,6 +55,10 @@ TOOLS += [Tool('playwright-cli','Developer tools','','mise','npm:playwright-cli'
                note='Deprecated package has no CLI executable. Manually reconcile the referenced standard and verify the intended replacement before installation.',
                requires_verification=True)]
 TOOLS += [Tool('Defuddle','Developer tools','defuddle','mise','npm:defuddle','latest',note='Verify npm package is the intended CLI.',requires_verification=True)]
+TOOLS += [Tool('Microsoft MarkItDown','Developer tools','markitdown','mise','pipx:markitdown[extras=all]','latest',note='Converts documents to Markdown in an isolated Python environment with all optional format dependencies. Local document conversion needs no API key; optional cloud features require separate configuration.')]
+TOOLS += [Tool('Firecrawl Local','Developer tools','firecrawl-local','mise','cargo:firecrawl-local','latest',note='Requires Rust and a C compiler; Chrome/Chromium for JavaScript pages. MCP uses Node.js 22+ and firecrawl-mcp through npx. Set FIRECRAWL_CLOUD=off for local-only scraping; register MCP separately per client.')]
+TOOLS += [Tool('fnox','Developer tools','fnox','mise','fnox','1',note='Cross-repo API keys: global ~/.config/fnox/config.toml (age-encrypted); zsh loads them with eval "$(fnox activate zsh)" after mise activate. Restore ~/.config/fnox/age.txt from the password manager on a new machine, then fnox check --all.'),
+          Tool('age','Developer tools','age','mise','age','1',note='Encryption backend for fnox (age-keygen creates ~/.config/fnox/age.txt). Never commit the private key.')]
 TOOLS += mise('Cloud and services', '''Supabase|supabase|supabase|3
 Stripe|stripe|stripe|1
 AWS CLI|aws|aws-cli|2

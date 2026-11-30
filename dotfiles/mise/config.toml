@@ -62,5 +62,10 @@ gcloud   = "latest"
 "npm:ntn" = "latest"
 rclone   = "1"
 dotenvx  = "2"
+# Secrets: fnox resolves cross-repo API keys (age-encrypted, global ~/.config/fnox/config.toml)
+fnox     = "1"
+age      = "1"
 yt-dlp   = "latest"
 opencode = "latest"
+"cargo:firecrawl-local" = "latest"
+"pipx:markitdown" = { version = "latest", extras = "all" }
