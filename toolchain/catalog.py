@@ -26,6 +26,7 @@ Go|go|go|1.27
 Deno|deno|deno|2''')
 TOOLS += mise('AI and agents', '''Codex|codex|npm:@openai/codex|latest
 Claude Code|claude|claude|latest
+Google Antigravity CLI|agy|agy|latest
 Grok|grok|grok|latest
 OpenSpec|openspec|npm:@fission-ai/openspec|1
 Herdr CLI|herdr|github:herdrdev/herdr|latest
