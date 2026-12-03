@@ -68,5 +68,5 @@ fnox     = "1"
 age      = "1"
 yt-dlp   = "latest"
 opencode = "latest"
-"cargo:firecrawl-local" = "latest"
+"cargo:firecrawl-local" = { version = "latest", minimum_release_age = "0s" }
 "pipx:markitdown" = { version = "latest", extras = "all" }
