@@ -51,6 +51,7 @@ Worktrunk|wt|worktrunk|latest
 Turborepo|turbo|npm:turbo|2
 Portless|portless|npm:portless|latest
 Playwright CLI|playwright-cli|npm:@playwright/cli|latest
+Modern Web Guidance|modern-web-guidance|npm:modern-web-guidance|latest
 Obsidian headless|ob|npm:obsidian-headless|latest''')
 TOOLS += [Tool('playwright-cli','Developer tools','','mise','npm:playwright-cli','latest',
                note='Deprecated package has no CLI executable. Manually reconcile the referenced standard and verify the intended replacement before installation.',
