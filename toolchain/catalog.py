@@ -72,6 +72,7 @@ Vercel|vercel|npm:vercel|latest
 Notion CLI|ntn|npm:ntn|latest
 rclone|rclone|rclone|1
 dotenvx|dotenvx|dotenvx|2
+Infisical CLI|infisical|infisical|0.45
 yt-dlp|yt-dlp|yt-dlp|latest''')
 for name, cmd, mac, linux, note in [
  ('Git','git','','git','Apple Git on macOS; retain system copy. Install Homebrew git only if a newer version is needed.'),
