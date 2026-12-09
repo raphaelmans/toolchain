@@ -30,6 +30,10 @@ The global mise config for macOS and Omarchy lives in `dotfiles/mise/config.toml
 
 The last synced Notion revision is recorded in [docs/notion-sync.md](docs/notion-sync.md).
 
+## OpenClaw nodes
+
+To make a macOS or Omarchy machine an OpenClaw node (so the Gateway can run commands, browser and agent sessions on it), follow [docs/openclaw-node.md](docs/openclaw-node.md).
+
 ## Development
 
 ```sh
