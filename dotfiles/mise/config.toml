@@ -69,6 +69,6 @@ infisical = "0.45"
 fnox     = "1"
 age      = "1"
 yt-dlp   = "latest"
-opencode = "latest"
+opencode = { version = "latest", minimum_release_age = "0s" }
 "cargo:firecrawl-local" = { version = "latest", minimum_release_age = "0s" }
 "pipx:markitdown" = { version = "latest", extras = "all" }

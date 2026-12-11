@@ -34,8 +34,8 @@ Agent Desktop|agent-desktop|github:vercel-labs/agent-desktop|latest
 Agent Browser|agent-browser|agent-browser|latest
 OpenClaw|openclaw|npm:openclaw|latest
 Skillshare|skillshare|github:runkids/skillshare|latest
+OpenCode|opencode|opencode|latest
 nano-pdf|nano-pdf|pipx:nano-pdf|latest''')
-TOOLS += [Tool('OpenCode','AI and agents','opencode','vendor',note='Install with curl -fsSL https://opencode.ai/install | bash (to ~/.opencode/bin); update with opencode upgrade. mise npm:opencode-ai skips the postinstall that fetches the binary.')]
 TOOLS += [Tool('treg','AI and agents','treg','mise','pipx:tools-registry[proxy]','latest',note='Extras syntax verified 2026-11-17.'), Tool('T3 CLI','AI and agents','t3','mise','npm:t3','latest',('linux',)),
           Tool('T3 CLI and service','AI and agents','t3','vendor',platforms=('darwin',),note='t3 launcher in ~/.local/bin, versions in ~/.t3/runtime; update with t3 update. t3 service install runs the server headless; the T3 Code desktop app (own updater, same version as t3) attaches as a client with Local environment off.')]
 TOOLS += mise('Developer tools', '''GitHub CLI|gh|gh|2
