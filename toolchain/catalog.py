@@ -16,10 +16,10 @@ def mise(group, lines):
     return [Tool(name, group, cmd, 'mise', spec, pin) for name, cmd, spec, pin in (line.split('|') for line in lines.strip().splitlines())]
 
 TOOLS = mise('Runtimes', '''Node.js|node|node|26
-pnpm|pnpm|pnpm|10
+pnpm|pnpm|pnpm|12
 Bun|bun|bun|1
-Python|python|python|3.14
-Ruby|ruby|ruby|3.4
+Python|python|python|3.15
+Ruby|ruby|ruby|4.0
 Rust|rustc|rust|stable
 uv|uv|uv|0.13
 Go|go|go|1.27
@@ -28,7 +28,7 @@ TOOLS += mise('AI and agents', '''Codex|codex|npm:@openai/codex|latest
 Claude Code|claude|claude|latest
 Google Antigravity CLI|agy|agy|latest
 Grok|grok|grok|latest
-OpenSpec|openspec|npm:@fission-ai/openspec|1
+OpenSpec|openspec|npm:@fission-ai/openspec|2
 Herdr CLI|herdr|github:herdrdev/herdr|latest
 Agent Desktop|agent-desktop|github:vercel-labs/agent-desktop|latest
 Agent Browser|agent-browser|agent-browser|latest
@@ -39,11 +39,11 @@ nano-pdf|nano-pdf|pipx:nano-pdf|latest''')
 TOOLS += [Tool('treg','AI and agents','treg','mise','pipx:tools-registry[proxy]','latest',note='Extras syntax verified 2026-11-17.'), Tool('T3 CLI','AI and agents','t3','mise','npm:t3','latest',('linux',)),
           Tool('T3 CLI and service','AI and agents','t3','vendor',platforms=('darwin',),note='t3 launcher in ~/.local/bin, versions in ~/.t3/runtime; update with t3 update. t3 service install runs the server headless; the T3 Code desktop app (own updater, same version as t3) attaches as a client with Local environment off.')]
 TOOLS += mise('Developer tools', '''GitHub CLI|gh|gh|2
-ripgrep|rg|ripgrep|15
+ripgrep|rg|ripgrep|16
 fd|fd|fd|10
 fzf|fzf|fzf|latest
 lazygit|lazygit|lazygit|latest
-Neovim|nvim|neovim|0.12
+Neovim|nvim|neovim|0.13
 tmux|tmux|tmux|3
 jq|jq|jq|1
 direnv|direnv|direnv|2
