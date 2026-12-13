@@ -3,6 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from toolchain.__main__ import audit, catalog, make_plan
+from toolchain.catalog import ADDONS, BLOCKS, ROLES, TOOLS, expand, tools_for
 
 class ToolchainTest(unittest.TestCase):
     @patch('toolchain.__main__.platform_name', return_value='darwin')
@@ -74,7 +75,7 @@ class ToolchainTest(unittest.TestCase):
                      patch('toolchain.__main__.platform_name', return_value=platform), \
                      patch.dict('os.environ', {'PATH': directory}):
                     rows = {row['name']: row for row in audit()['tools']}
-                    selected = [t for t in catalog() if t.name in packages or t.name == 'playwright-cli']
+                    selected = [t for t in catalog() if t.name in packages]
                     actions = {action['name']: action for action in make_plan(selected)['actions']}
                     for name, (command, spec) in packages.items():
                         expected_paths = [str(Path(directory) / command)]
@@ -82,12 +83,7 @@ class ToolchainTest(unittest.TestCase):
                         self.assertEqual(rows[name]['paths'], expected_paths)
                         self.assertEqual(actions[name]['existing_paths'], expected_paths)
                         self.assertEqual(actions[name]['command'], ['mise', 'use', '--global', f'{spec}@latest'])
-                    legacy = rows['playwright-cli']
-                    self.assertEqual(legacy['paths'], [])
-                    self.assertTrue(legacy['requires_verification'])
-                    self.assertEqual((legacy['owner'], legacy['spec'], legacy['pin']), ('mise', 'npm:playwright-cli', 'latest'))
-                    self.assertEqual(actions['playwright-cli']['command'], [])
-                    self.assertIn('standard', actions['playwright-cli']['note'])
+                    self.assertNotIn('playwright-cli', rows)
 
     @patch('toolchain.__main__.platform_name', return_value='linux')
     @patch('toolchain.__main__.paths', return_value=[])
@@ -121,5 +117,36 @@ class ToolchainTest(unittest.TestCase):
                 self.assertNotIn('autojump', tools)
                 for name in ('lific', 'herdr-viz'):
                     self.assertEqual((tools[name].owner, actions[name]['command']), ('manual', []))
+
+    def test_every_tool_has_one_block_or_is_an_addon(self):
+        placed = [t for _, tools in BLOCKS.values() for t in tools] + list(ADDONS)
+        self.assertEqual(len(placed), len(set(placed)))
+        names = {t.name for t in TOOLS}
+        self.assertLessEqual(set(placed), names)
+        self.assertFalse([t.name for t in TOOLS if not t.block])
+        self.assertFalse({'cmux', 'playwright-cli'} & names)
+        for needs in [n for n, _ in BLOCKS.values()] + list(ADDONS.values()):
+            self.assertLessEqual(set(needs), set(BLOCKS))
+
+    def test_addons(self):
+        self.assertEqual(set(ADDONS), {'Grok', 'Cursor CLI', 'Cursor Agent', 'OpenSpec', 'herdr-viz', 'Playwright CLI',
+                                       'AWS CLI', 'gcloud', 'kubectl', 'rclone', 'lific'})
+        self.assertTrue(all(t.block == 'add-on' for t in TOOLS if t.name in ADDONS))
+
+    def test_roles_always_include_core_and_t3_with_dependencies(self):
+        for role, items in ROLES.items():
+            with self.subTest(role=role):
+                blocks, addons = expand(items)
+                self.assertEqual(blocks[:3], ['core', 'node', 't3'])
+                for b in blocks: self.assertLessEqual(set(BLOCKS[b][0]), set(blocks[:blocks.index(b)]))
+        self.assertEqual(expand(['Cursor CLI'])[0][-1], 'desktop')
+        self.assertNotIn('desktop', expand(ROLES['workhorse-headless'])[0])
+        with self.assertRaises(KeyError): expand(['cmux'])
+
+    @patch('toolchain.__main__.paths', return_value=[])
+    def test_t3_is_essential_on_every_platform(self, _):
+        for platform, name in (('darwin', 'T3 CLI and service'), ('linux', 'T3 CLI')):
+            with self.subTest(platform=platform), patch('toolchain.__main__.platform_name', return_value=platform):
+                self.assertIn(name, [t.name for t in tools_for([], catalog())])
 
 if __name__ == '__main__': unittest.main()

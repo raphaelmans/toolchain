@@ -48,7 +48,6 @@ worktrunk = "latest"
 "npm:defuddle" = "latest"
 "npm:portless" = "latest"
 "npm:@playwright/cli" = "latest"
-"npm:playwright-cli" = "latest"
 "npm:modern-web-guidance" = "latest"
 "npm:obsidian-headless" = "latest"
 

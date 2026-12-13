@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 @dataclass(frozen=True)
 class Tool:
@@ -11,6 +11,7 @@ class Tool:
     platforms: tuple = ('darwin', 'linux')
     note: str = ''
     requires_verification: bool = False
+    block: str = ''
 
 def mise(group, lines):
     return [Tool(name, group, cmd, 'mise', spec, pin) for name, cmd, spec, pin in (line.split('|') for line in lines.strip().splitlines())]
@@ -53,9 +54,6 @@ Portless|portless|npm:portless|latest
 Playwright CLI|playwright-cli|npm:@playwright/cli|latest
 Modern Web Guidance|modern-web-guidance|npm:modern-web-guidance|latest
 Obsidian headless|ob|npm:obsidian-headless|latest''')
-TOOLS += [Tool('playwright-cli','Developer tools','','mise','npm:playwright-cli','latest',
-               note='Deprecated package has no CLI executable. Manually reconcile the referenced standard and verify the intended replacement before installation.',
-               requires_verification=True)]
 TOOLS += [Tool('Defuddle','Developer tools','defuddle','mise','npm:defuddle','latest',note='Verify npm package is the intended CLI.',requires_verification=True)]
 TOOLS += [Tool('Microsoft MarkItDown','Developer tools','markitdown','mise','pipx:markitdown[extras=all]','latest',note='Converts documents to Markdown in an isolated Python environment with all optional format dependencies. Local document conversion needs no API key; optional cloud features require separate configuration.')]
 TOOLS += [Tool('Firecrawl Local','Developer tools','firecrawl-local','mise','cargo:firecrawl-local','latest',
@@ -94,7 +92,6 @@ TOOLS += [Tool(name,'Vendor apps',cmd,'vendor',note=note) for name,cmd,note in [
  ('mise','mise','Install from mise.run; version 2026.11 or newer required.'),
  ('Cursor Agent','cursor-agent','Install with curl https://cursor.com/install -fsS | bash; also provides agent. Grok’s own installer links an agent command over it, so Grok comes from mise only.'),
  ('Oh My Zsh','','Plugins (git) only, ZSH_THEME=""; updates through its own updater.'),
- ('cmux','cmux','Terminal layer on top of libghostty; vendor-owned.'),
  ('Cursor CLI','cursor','Provided by the Cursor app.'),
  ('Herdr app','herdr-app','Install Herdr app and Herdr Core (herdr-app, herdr-core, hc) with curl -fsSL https://releases.herdr.dev/app/install.sh | sh; updates through the app. Separate from the mise-managed Herdr CLI.'),
  ('browse','browse','Use browse’s installer; mise fx is unrelated.'),
@@ -103,3 +100,73 @@ TOOLS += [Tool(name,'Vendor apps',cmd,'vendor',note=note) for name,cmd,note in [
 TOOLS += [Tool(name,'Built from our repos',cmd,'manual',note=note) for name,cmd,note in [
  ('lific','lific','Build from raphaelmans/lific (our fork; cargo install lific and upstream releases install the original): cd web && bun install --frozen-lockfile --ignore-scripts && bun run build && cd .. && cargo build --release --locked, then ln -sf "$PWD/target/release/lific" ~/.local/bin/lific. Update with git pull and rebuild.'),
  ('herdr-viz','herdr-viz','Link from raphaelmans/herdr-app cloned to ~/.config/herdr-app: ln -sf ~/.config/herdr-app/mods/viz/herdr-viz ~/.local/bin/herdr-viz. Runs on mise Node; update with git pull there.')]]
+
+# Composition for machines with different roles. Each tool belongs to exactly one block
+# or is an add-on. A role lists blocks and add-ons; blocks and add-ons pull in what they need.
+BLOCKS = {
+    'core': ([], ['mise', 'Git', 'GnuPG', 'Tailscale', 'fnox', 'age', 'ripgrep', 'fd', 'fzf', 'jq', 'tree', 'tmux', 'direnv']),
+    'node': (['core'], ['Node.js', 'pnpm', 'Bun', 'Deno']),
+    't3': (['node'], ['T3 CLI', 'T3 CLI and service']),
+    'python': (['core'], ['Python', 'uv']),
+    'systems-lang': (['core'], ['Rust', 'Go']),
+    'ruby': (['core'], ['Ruby', 'CocoaPods']),
+    'shell': (['core'], ['Oh My Zsh', 'Powerlevel10k', 'zsh-autosuggestions', 'zsh-syntax-highlighting', 'Neovim']),
+    'hosting': (['core'], ['Docker', 'Docker Compose', 'ngrok']),
+    'data': (['core'], ['PostgreSQL', 'SQLite']),
+    'secrets': (['core'], ['dotenvx', 'Infisical CLI']),
+    'repo': (['node'], ['GitHub CLI', 'lazygit', 'Worktrunk', 'Turborepo', 'Portless']),
+    'agents': (['node'], ['Claude Code', 'Codex', 'Google Antigravity CLI', 'OpenCode']),
+    'agent-ops': (['node', 'python'], ['OpenClaw', 'Herdr CLI', 'Skillshare', 'Executor', 'treg', 'Modern Web Guidance']),
+    'browser': (['node'], ['Agent Browser', 'browse']),
+    'extract': (['node', 'python', 'systems-lang'], ['Defuddle', 'Microsoft MarkItDown', 'Firecrawl Local', 'nano-pdf']),
+    'media': (['python'], ['ffmpeg', 'ImageMagick', 'yt-dlp']),
+    'deploy': (['node'], ['Vercel', 'Supabase', 'Stripe']),
+    'notes': (['node'], ['Notion CLI', 'Obsidian headless']),
+    'desktop': (['core'], ['Ghostty', 'Herdr app', 'Paper', 'Agent Desktop']),
+}
+# Optional single tools, picked per machine on top of blocks: tool name -> blocks it needs.
+ADDONS = {
+    'Grok': ['core'], 'Cursor CLI': ['desktop'], 'Cursor Agent': ['core'], 'OpenSpec': ['node'],
+    'herdr-viz': ['node'], 'Playwright CLI': ['node'],
+    'AWS CLI': ['core'], 'gcloud': ['core'], 'kubectl': ['core'], 'rclone': ['core'],
+    'lific': ['node', 'systems-lang'],
+}
+ADDON = 'add-on'
+# Every role gets core and t3 (essential); see expand().
+ESSENTIAL = ['core', 't3']
+ROLES = {
+    'workhorse': list(BLOCKS) + list(ADDONS),
+    'workhorse-headless': [b for b in BLOCKS if b != 'desktop'] + [a for a, needs in ADDONS.items() if 'desktop' not in needs],
+    'agent-node': ['shell', 'python', 'repo', 'agents', 'agent-ops', 'browser', 'secrets'],
+    'scraper': ['browser', 'extract', 'media'],
+    'app-host': ['hosting', 'data', 'secrets', 'deploy'],
+    'media-worker': ['media'],
+    'ops-box': ['shell', 'secrets', 'hosting', 'AWS CLI', 'gcloud', 'kubectl', 'rclone'],
+    'minimal': [],
+}
+
+_block_of = {tool: block for block, (_, tools) in BLOCKS.items() for tool in tools}
+_block_of.update({tool: ADDON for tool in ADDONS})
+TOOLS = [replace(t, block=_block_of.get(t.name, '')) for t in TOOLS]
+
+def expand(items):
+    """Resolve block and add-on names into (blocks, add-ons), including ESSENTIAL and dependencies."""
+    blocks, addons = [], []
+    def need(block):
+        if block not in BLOCKS: raise KeyError(f'unknown block {block!r}')
+        if block in blocks: return
+        for dep in BLOCKS[block][0]: need(dep)
+        blocks.append(block)
+    for item in ESSENTIAL + list(items):
+        if item in BLOCKS: need(item)
+        elif item in ADDONS:
+            for dep in ADDONS[item]: need(dep)
+            if item not in addons: addons.append(item)
+        else: raise KeyError(f'unknown block or add-on {item!r}')
+    return blocks, addons
+
+def tools_for(items, tools=None):
+    """Tools for a list of blocks and add-ons, in catalog order."""
+    blocks, addons = expand(items)
+    wanted = set(addons) | {t for b in blocks for t in BLOCKS[b][1]}
+    return [t for t in (TOOLS if tools is None else tools) if t.name in wanted]
