@@ -41,6 +41,7 @@ class ToolchainTest(unittest.TestCase):
                 self.assertEqual(action['command'], [])
                 self.assertIn('https://executor.sh/docs/install.sh', action['note'])
                 self.assertIn('executor mcp', action['note'])
+                self.assertIn('https://mcp.executor.sh/mcp', action['note'])
 
     @patch('toolchain.__main__.platform_name', return_value='linux')
     @patch('toolchain.__main__.paths', return_value=[])
